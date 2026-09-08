@@ -5,8 +5,9 @@ export default function Footer() {
   ];
 
   return (
-    <footer 
-      className="mt-32 py-24" 
+    <footer
+      id="contact"
+      className="mt-32 py-24"
       style={{ 
         backgroundColor: '#2A2A2A',
         borderTop: '1px solid rgba(255, 255, 255, 0.15)'

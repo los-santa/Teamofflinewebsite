@@ -2,7 +2,7 @@ import { ImageWithFallback } from "./figma/ImageWithFallback";
 
 export default function Hero() {
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center px-16 py-24 relative overflow-hidden bg-black">
+    <section id="about" className="min-h-screen flex flex-col items-center justify-center px-16 py-24 relative overflow-hidden bg-black">
       <div className="mb-12 relative">
         {/* 1930s Milk Cap Style Logo Container */}
         <div

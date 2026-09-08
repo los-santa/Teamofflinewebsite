@@ -15,6 +15,25 @@ const supabase = createClient(
 // Enable logger
 app.use('*', logger(console.log));
 
+// Simple in-memory rate limiter (per-instance; resets on cold start)
+const rateLimitHits = new Map<string, number[]>();
+
+function isRateLimited(key: string, maxAttempts: number, windowMs: number): boolean {
+  const now = Date.now();
+  const attempts = (rateLimitHits.get(key) ?? []).filter((t) => now - t < windowMs);
+  if (attempts.length >= maxAttempts) {
+    rateLimitHits.set(key, attempts);
+    return true;
+  }
+  attempts.push(now);
+  rateLimitHits.set(key, attempts);
+  return false;
+}
+
+function getClientIp(c: any): string {
+  return c.req.header('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+}
+
 // Enable CORS for all routes and methods
 app.use(
   "/*",
@@ -168,6 +187,11 @@ app.post("/make-server-7d6c9568/comments", async (c) => {
       return c.json({ error: 'Comment is too long (max 1000 characters)' }, 400);
     }
 
+    const rateLimitKey = `comment:${getClientIp(c)}`;
+    if (isRateLimited(rateLimitKey, 10, 60 * 60 * 1000)) {
+      return c.json({ error: 'Too many comments. Please try again later.' }, 429);
+    }
+
     const timestamp = Date.now();
     const randomId = Math.random().toString(36).substring(7);
     const id = `comment:${appName}:${timestamp}-${randomId}`;
@@ -210,8 +234,19 @@ app.post("/make-server-7d6c9568/news", async (c) => {
       return c.json({ error: 'title, content and password are required' }, 400);
     }
 
+    const rateLimitKey = `news-auth:${getClientIp(c)}`;
+    if (isRateLimited(rateLimitKey, 5, 15 * 60 * 1000)) {
+      return c.json({ error: 'Too many attempts. Please try again later.' }, 429);
+    }
+
+    const adminPassword = Deno.env.get('ADMIN_PASSWORD');
+    if (!adminPassword) {
+      console.log('ADMIN_PASSWORD is not configured');
+      return c.json({ error: 'Server misconfiguration' }, 500);
+    }
+
     // Verify password
-    if (password !== '5824397') {
+    if (password !== adminPassword) {
       return c.json({ error: 'Incorrect password' }, 403);
     }
 
@@ -252,8 +287,19 @@ app.post("/make-server-7d6c9568/upload-icon", async (c) => {
       return c.json({ error: 'File and password are required' }, 400);
     }
 
+    const rateLimitKey = `upload-auth:${getClientIp(c)}`;
+    if (isRateLimited(rateLimitKey, 5, 15 * 60 * 1000)) {
+      return c.json({ error: 'Too many attempts. Please try again later.' }, 429);
+    }
+
+    const adminPassword = Deno.env.get('ADMIN_PASSWORD');
+    if (!adminPassword) {
+      console.log('ADMIN_PASSWORD is not configured');
+      return c.json({ error: 'Server misconfiguration' }, 500);
+    }
+
     // Verify password (using the same one as news for consistency)
-    if (password !== '5824397') {
+    if (password !== adminPassword) {
       return c.json({ error: 'Incorrect password' }, 403);
     }
 
