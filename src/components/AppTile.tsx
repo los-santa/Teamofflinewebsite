@@ -1,6 +1,7 @@
 interface AppTileProps {
   appName: string;
   description: string;
+  logoSrc?: string;
   isCandidate?: boolean;
   onClick?: () => void;
 }
@@ -15,40 +16,56 @@ function getMonogram(appName: string): string {
     .toUpperCase();
 }
 
-export default function AppTile({ appName, description, isCandidate = false, onClick }: AppTileProps) {
+export default function AppTile({ appName, description, logoSrc, isCandidate = false, onClick }: AppTileProps) {
   return (
     <div
       className="group flex flex-col text-left"
       style={{ cursor: onClick ? 'pointer' : 'default' }}
       onClick={onClick}
     >
-      <div
-        className="relative aspect-square w-full flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-[1.03]"
-        style={{
-          border: isCandidate ? '2px solid rgba(255, 255, 255, 0.2)' : '2px solid #FFFFFF',
-          backgroundColor: '#000000',
-        }}
-      >
-        <span
+      {logoSrc ? (
+        <div
+          className="relative aspect-square w-full flex items-center justify-center overflow-hidden p-6 transition-transform duration-300 group-hover:scale-[1.03]"
           style={{
-            fontFamily: 'League Spartan, sans-serif',
-            fontSize: '2.75rem',
-            fontWeight: '800',
-            letterSpacing: '0.05em',
-            color: '#FFFFFF',
-            opacity: isCandidate ? 0.3 : 1,
+            backgroundColor: '#FFFFFF',
+            border: '2px solid rgba(255, 255, 255, 0.6)',
           }}
         >
-          {getMonogram(appName)}
-        </span>
-
-        {!isCandidate && (
-          <div
-            className="absolute bottom-0 left-0 right-0"
-            style={{ height: '6px', backgroundColor: '#F5E6D3' }}
+          <img
+            src={logoSrc}
+            alt={`${appName} logo`}
+            className="w-full h-full object-contain"
           />
-        )}
-      </div>
+        </div>
+      ) : (
+        <div
+          className="relative aspect-square w-full flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-[1.03]"
+          style={{
+            border: isCandidate ? '2px solid rgba(255, 255, 255, 0.2)' : '2px solid #FFFFFF',
+            backgroundColor: '#000000',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'League Spartan, sans-serif',
+              fontSize: '2.75rem',
+              fontWeight: '800',
+              letterSpacing: '0.05em',
+              color: '#FFFFFF',
+              opacity: isCandidate ? 0.3 : 1,
+            }}
+          >
+            {getMonogram(appName)}
+          </span>
+
+          {!isCandidate && (
+            <div
+              className="absolute bottom-0 left-0 right-0"
+              style={{ height: '6px', backgroundColor: '#F5E6D3' }}
+            />
+          )}
+        </div>
+      )}
 
       <div className="mt-5">
         <h3

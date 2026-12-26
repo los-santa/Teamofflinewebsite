@@ -11,6 +11,10 @@ import NewsPage from './components/NewsPage';
 import LoginPage from './components/LoginPage';
 import SignupPage from './components/SignupPage';
 import ProfilePage from './components/ProfilePage';
+import forneedLogo from './assets/logos/forneed.svg';
+import zerinLogo from './assets/logos/zerin.svg';
+import bluprintLogo from './assets/logos/bluprint.svg';
+import snbLogo from './assets/logos/snb.svg';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<'home' | 'download' | 'news' | 'login' | 'signup' | 'profile'>('home');
@@ -91,24 +95,28 @@ export default function App() {
       id: 5,
       appName: 'ForNeed',
       description: 'Task optimization by relation',
+      logoSrc: forneedLogo,
       trialLink: 'https://example.com/trial/forneed',
     },
     {
       id: 14,
       appName: 'zerin',
       description: 'TODO: 설명 문구 필요 (임시 문구입니다)',
+      logoSrc: zerinLogo,
       trialLink: undefined,
     },
     {
       id: 15,
       appName: 'bluprint',
       description: 'TODO: 설명 문구 필요 (임시 문구입니다)',
+      logoSrc: bluprintLogo,
       trialLink: undefined,
     },
     {
       id: 16,
       appName: 'S&B',
       description: 'TODO: 설명 문구 필요 (임시 문구입니다)',
+      logoSrc: snbLogo,
       trialLink: undefined,
     },
   ];
@@ -287,6 +295,7 @@ export default function App() {
                 key={product.id}
                 appName={product.appName}
                 description={product.description}
+                logoSrc={product.logoSrc}
                 onClick={() => {
                   setSelectedProduct({
                     appName: product.appName,
